@@ -70,7 +70,7 @@ for chunk in completion:
     if content:
         print(content, end="", flush=True)
 
-import httpx
+# import httpx
 
 # client = httpx.Client(trust_env=False)
 
