@@ -4,7 +4,18 @@
 
 ## 🎯 学习目标
 
-100 天从软件测试工程师转型 AI 大模型开发工程师。
+100 天完成 AI 大模型开发学习，掌握：
+
+- Python 开发
+- Git 版本管理
+- Prompt Engineering
+- LLM API 调用
+- AI Agent 开发
+- RAG（检索增强生成）
+- MCP（Model Context Protocol）
+- AI 项目部署
+
+最终实现从软件测试工程师转型为 AI 大模型开发工程师。
 
 ## 📈 学习路线
 
@@ -17,6 +28,8 @@
 - [ ] Day 7 RAG
 - [ ] Day 8 向量数据库
 ...
+
+## 📅 学习进度
 
 ## 📅 学习进度
 
@@ -37,6 +50,18 @@
 - 支持连续对话
 - 支持 exit 退出程序
 
+### ✅ Day 4
+- 学习 System Prompt
+- 实现 AI 多角色切换
+- 支持 Python 老师、数据库专家、软件测试专家
+- 使用 main() 函数重构程序结构
+
+### ✅ Day 5
+- 学习 Prompt Engineering 基础
+- 优化各角色 Prompt
+- 控制 AI 输出格式
+- 学习 Few-shot Prompt 思想
+
 ---
 
 ## 📁 项目结构
@@ -46,10 +71,10 @@ hello_ai/
 ├── chatbot.py
 ├── chat.py
 ├── app.py
+├── .env
 ├── .gitignore
 ├── README.md
-├── requirements.txt
-└── .env.example
+└── requirements.txt
 ```
 
 ---
@@ -86,7 +111,9 @@ python chatbot.py
 - DeepSeek
 - Qwen API
 - OpenAI SDK
-- 多轮对话（Context）
+- 多轮对话（Multi-turn Chat）
+- System Prompt
+- Prompt Engineering
 
 ---
 
