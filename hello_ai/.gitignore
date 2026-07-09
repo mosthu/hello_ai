@@ -1,1 +1,12 @@
+# Environment
 .env
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# VS Code
+.vscode/
+
+# Python virtual environment（可选）
+.venv/
