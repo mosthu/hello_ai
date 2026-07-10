@@ -62,12 +62,28 @@ def main():
         # 调用模型，获取AI回复
         response = client.chat.completions.create(
             model=MODEL_NAME,
-            messages=messages
+            messages=messages,
+            stream=True
         )
 
         # 输出AI回复
-        content = response.choices[0].message.content
-        print("AI：", content)
+        content = ""
+        # for chunk in response:
+        #     print(len(chunk.choices), chunk)
+        print("AI：", end="")
+
+        for chunk in response:
+
+            if not chunk.choices:
+                continue
+
+            delta = chunk.choices[0].delta.content
+
+            if delta:
+                content += delta
+                print(delta, end="", flush=True)
+
+        print()
 
         # 保存 AI回复
         messages.append(
@@ -103,4 +119,5 @@ if __name__ == "__main__":
 #         "content": "你是一位拥有20年经验的数据库专家，擅长 MySQL、Oracle、PostgreSQL，请回答专业且准确。"
 #     }
 # ]
+
 
