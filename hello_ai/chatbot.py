@@ -1,22 +1,8 @@
-from openai import OpenAI
-from dotenv import load_dotenv
-import os
+import chat_service
 from roles import ROLES
-from config import BASE_URL, MODEL_NAME
-
-load_dotenv()
-
-def create_client():
-    return OpenAI(
-        base_url=BASE_URL,
-        api_key=os.getenv("DASHSCOPE_API_KEY")
-    )
 
 
 def main():
-    client = create_client()
-    
-
     print("=" * 40)
     print("🤖 AI 多角色聊天机器人")
     print("=" * 40)
@@ -45,7 +31,7 @@ def main():
 
     # 用户输入问题并获取AI回复
     while True:
-        question = input("你：")
+        question = input("你：").strip()
 
         if question.lower() == "exit":
             print("程序结束，再见！")
@@ -58,40 +44,22 @@ def main():
                 "content": question
             }
         )
+       
+        try:
+            response = chat_service.chat(messages)
+            content = chat_service.print_stream(response)
 
-        # 调用模型，获取AI回复
-        response = client.chat.completions.create(
-            model=MODEL_NAME,
-            messages=messages,
-            stream=True
-        )
-
-        # 输出AI回复
-        content = ""
-        # for chunk in response:
-        #     print(len(chunk.choices), chunk)
-        print("AI：", end="")
-
-        for chunk in response:
-
-            if not chunk.choices:
-                continue
-
-            delta = chunk.choices[0].delta.content
-
-            if delta:
-                content += delta
-                print(delta, end="", flush=True)
-
-        print()
-
+        except Exception:
+            print("AI：网络异常，请稍后重试。")
+            continue
+        
         # 保存 AI回复
         messages.append(
-            {
-                "role": "assistant",
-                "content": content
-            }
-        )
+                {
+                    "role": "assistant",
+                    "content": content
+                }
+            )
 if __name__ == "__main__":
     main()
 
