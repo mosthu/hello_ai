@@ -1,23 +1,24 @@
 import chat_service
 from roles import ROLES
-
+from logger import logger
 
 def main():
+    logger.info("🤖 AI 多角色聊天机器人 启动")
     print("=" * 40)
     print("🤖 AI 多角色聊天机器人")
     print("=" * 40)
 
     choice = input(
     "请选择AI身份（1.Python老师 2.数据库专家 3.软件测试专家 ）："
-)
+    ).strip()
 
     if choice not in ROLES:
-        print("输入错误！")
+        logger.error(f"用户输入了非法角色编号：{choice}")
         return
 
     role = ROLES[choice]
 
-    print(f"你已选择 {role['name']} 身份。")
+    logger.info(f"用户选择角色：{role['name']}")
 
     system_prompt = role["prompt"]
 
@@ -34,6 +35,7 @@ def main():
         question = input("你：").strip()
 
         if question.lower() == "exit":
+            logger.info("用户退出程序")
             print("程序结束，再见！")
             break
 
@@ -44,12 +46,15 @@ def main():
                 "content": question
             }
         )
+        logger.info(f"收到用户输入，长度：{len(question)}")
        
         try:
             response = chat_service.chat(messages)
             content = chat_service.print_stream(response)
+            logger.info("AI 回复完成")
 
-        except Exception:
+        except Exception as e:
+            logger.error(f"调用AI模型失败：{e}")
             print("AI：网络异常，请稍后重试。")
             continue
         

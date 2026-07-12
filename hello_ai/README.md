@@ -1,7 +1,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Git](https://img.shields.io/badge/Git-Learning-orange)
 ![AI](https://img.shields.io/badge/AI-LLM-green)
-![Progress](https://img.shields.io/badge/Day-8%2F100-red)
+![Progress](https://img.shields.io/badge/Day-9%2F100-red)
 
 # 🤖 Hello AI
 
@@ -40,7 +40,7 @@
 - [x] Day 6 项目模块化
 - [x] Day 7 流式输出（Streaming）
 - [x] Day 8 服务层重构 & 异常处理
-- [ ] Day 9 Logging 日志系统
+- [x] Day 9 Logging 日志系统
 - [ ] Day 10 面向对象重构
 
 ---
@@ -122,6 +122,18 @@
 
 ---
 
+## ✅ Day 9
+
+- 学习 Python Logging 模块
+- 理解 Logger、Handler、Formatter 的职责
+- 新增 `logger.py` 日志配置模块
+- 使用 `logger.info()`、`logger.error()` 替代部分 `print()`
+- 实现日志写入 `logs/app.log`
+- 理解日志系统与业务代码解耦
+- 初步理解工程化日志管理思想
+
+---
+
 # 📁 项目结构
 
 ```text
@@ -129,6 +141,7 @@ hello_ai/
 │
 ├── chatbot.py          # 主程序（UI）
 ├── chat_service.py     # AI 服务层
+├── logger.py           # 日志配置
 ├── roles.py            # AI 角色配置
 ├── config.py           # 配置管理
 ├── app.py              # Python 示例
@@ -136,7 +149,10 @@ hello_ai/
 ├── .env                # API Key（已忽略）
 ├── .gitignore
 ├── README.md
-└── requirements.txt
+├── requirements.txt
+│
+└── logs/
+    └── app.log         # 日志文件
 ```
 
 ---
@@ -162,6 +178,8 @@ hello_ai/
 ✅ 配置管理
 
 ✅ 异常处理
+
+✅ Logging 日志系统
 
 ✅ Git 版本管理
 
@@ -207,12 +225,17 @@ python chatbot.py
 - 配置管理（Config）
 - Separation of Concerns（职责分离）
 - Exception Handling（异常处理）
+- Logging
+- Logger
+- Handler
+- Formatter
 
 ---
 
 # 🎯 下一步计划
 
-- Logging 日志系统
+- Console + File 双日志输出
+- 日志等级（DEBUG / INFO / WARNING / ERROR）
 - Python Type Hint
 - 面向对象重构
 - LangChain
@@ -223,8 +246,26 @@ python chatbot.py
 
 ---
 
+# 📖 开发理念
+
+本项目不仅关注 AI 功能实现，也注重培养企业级软件开发思维。
+
+目前项目已逐步实践：
+
+- 模块化开发（Module）
+- 配置与业务分离（Config）
+- 服务层封装（Service）
+- 异常处理（Exception Handling）
+- 日志系统（Logging）
+
+后续将持续引入更多工程化开发实践，包括类型注解（Type Hint）、FastAPI、LangChain、RAG、MCP 与 AI Agent 等内容。
+
+---
+
 # ⭐ 项目说明
 
 本项目按照 **100 天 AI 大模型学习计划** 持续更新，记录从零开始学习 AI 开发的全过程。
+
+希望通过持续学习与项目实践，完成从 **软件测试工程师 → AI 大模型开发工程师** 的职业转型。
 
 欢迎 Star ⭐、Fork 🍴 或一起交流学习！
