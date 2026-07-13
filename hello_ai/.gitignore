@@ -10,3 +10,6 @@ __pycache__/
 
 # Python virtual environment（可选）
 .venv/
+
+# Logs
+logs/
