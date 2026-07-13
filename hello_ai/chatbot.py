@@ -1,8 +1,11 @@
-import chat_service
 from roles import ROLES
 from logger import logger
+from chat_service import ChatService
+
 
 def main():
+    chat_service = ChatService()#初始化创建chat_service对象
+
     logger.info("🤖 AI 多角色聊天机器人 启动")
     print("=" * 40)
     print("🤖 AI 多角色聊天机器人")
@@ -14,6 +17,7 @@ def main():
 
     if choice not in ROLES:
         logger.error(f"用户输入了非法角色编号：{choice}")
+        print("无效的选择,请重新输入")
         return
 
     role = ROLES[choice]
