@@ -3,7 +3,7 @@ from logger import logger
 from chat_service import ChatService
 
 
-def main():
+def main()-> None:
     chat_service = ChatService()#初始化创建chat_service对象
 
     logger.info("🤖 AI 多角色聊天机器人 启动")

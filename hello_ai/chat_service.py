@@ -11,16 +11,16 @@ load_dotenv()
 
 class ChatService:
 
-    def __init__(self):
+    def __init__(self: 'ChatService') -> None:
         self.client = self._create_client()
 
-    def _create_client(self):
+    def _create_client(self: 'ChatService') -> OpenAI:
         return OpenAI(
             base_url=BASE_URL,
             api_key=os.getenv("DASHSCOPE_API_KEY")
         )
     # 调用模型，获取AI回复
-    def chat(self, messages):
+    def chat(self, messages: list[dict[str,str]]) -> object:
         logger.info("开始调用模型")
 
         try:
@@ -39,7 +39,7 @@ class ChatService:
             raise
 
 
-    def print_stream(self, response):
+    def print_stream(self, response: object) -> str:
         content = ""
         print("AI：", end="",flush=True)
 
@@ -58,3 +58,4 @@ class ChatService:
         logger.info("模型流式输出完成")
 
         return content
+    
