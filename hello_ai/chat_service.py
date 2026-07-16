@@ -21,6 +21,13 @@ class ChatService:
         )
     # 调用模型，获取AI回复
     def chat(self, messages: list[dict[str,str]]) -> object:
+        """
+        调用模型，获取AI回复
+        Args:
+            messages: 聊天消息列表，每条消息包含 role 和 content。
+        Returns:
+            OpenAI 返回的聊天响应对象
+        """
         logger.info("开始调用模型")
 
         try:
