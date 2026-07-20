@@ -1,7 +1,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Git](https://img.shields.io/badge/Git-Learning-orange)
 ![AI](https://img.shields.io/badge/AI-LLM-green)
-![Progress](https://img.shields.io/badge/Day-11%2F100-red)
+![Progress](https://img.shields.io/badge/Day-13%2F100-red)
 
 # 🤖 Hello AI
 
@@ -43,116 +43,29 @@
 - [x] Day 9 Logging 日志系统
 - [x] Day 10 面向对象重构（OOP）
 - [x] Day 11 Type Hint（类型提示）
-- [ ] Day 12 Typing & Docstring
+- [x] Day 12 Docstring（函数文档）
+- [x] Day 13 Dataclass
+- [ ] Day 14 Enum
 
 ---
 
 # 📅 学习进度
 
-## ✅ Day 1
+## ✅ Day 13
 
-- 搭建 Python 开发环境
-- 配置 Conda
-- 配置 VS Code
-- 初始化 Git 项目
+学习 Dataclass：
 
----
-
-## ✅ Day 2
-
-- 调用阿里百炼 Qwen API
-- 调用 OpenAI SDK
-- 使用 `.env` 管理 API Key
-
----
-
-## ✅ Day 3
-
-- 实现多轮聊天机器人
-- 保存上下文（Conversation Memory）
-- 支持连续对话
-- 支持 `exit` 退出
-
----
-
-## ✅ Day 4
-
-- 学习 System Prompt
-- 实现 AI 多角色切换
-- Python 老师
-- 数据库专家
-- 软件测试专家
-
----
-
-## ✅ Day 5
-
-- 学习 Prompt Engineering
-- 优化 Prompt
-- 控制 AI 输出格式
-- Few-shot Prompt
-
----
-
-## ✅ Day 6
-
-- 项目模块化
-- 提取 `roles.py`
-- 提取 `config.py`
-- 封装 OpenAI Client
-- 配置驱动开发
-
----
-
-## ✅ Day 7
-
-- 学习 Streaming（流式输出）
-- 实现逐字输出 AI 回复
-- 理解 Chunk、Choice、Delta
-- 理解 Stream API 工作流程
-
----
-
-## ✅ Day 8
-
-- 提取 `chat_service.py`
-- 封装模型调用
-- 封装流式输出
-- 增加异常处理（try / except）
-- 学习异常传播（raise）
-- 理解业务层与 UI 层解耦
-
----
-
-## ✅ Day 9
-
-- 学习 Python Logging
-- 配置统一 Logger
-- 输出日志到文件
-- 理解 Logger、Handler、Formatter 的关系
-- 避免重复添加 Handler
-
----
-
-## ✅ Day 10
-
-- 学习面向对象编程（OOP）
-- 使用 `ChatService` 类封装业务逻辑
-- 理解 `__init__`
-- 理解 `self`
-- 每个对象拥有独立属性
-- 重构 AI 聊天服务
-
----
-
-## ✅ Day 11
-
-- 学习 Type Hint（类型提示）
-- 理解参数类型与返回值类型
-- 为 ChatService 添加 Type Hint
-- 理解 `list[dict[str, str]]`
-- 理解公共接口为什么需要 Type Hint
-- 学习企业项目中的 Type Hint 编写规范
+- 学习 `@dataclass`
+- 理解 Dataclass 的设计目的
+- 理解数据类（Data Class）
+- 理解业务类（Service Class）
+- 学习自动生成 `__init__()`
+- 学习自动生成 `__repr__()`
+- 学习自动生成 `__eq__()`
+- 学习 `frozen=True`
+- 理解不可变对象（Immutable Object）
+- 理解数据对象（Message）与业务对象（ChatService）的区别
+- 从 `dict` 思维转向对象（Object）思维
 
 ---
 
@@ -166,11 +79,11 @@ hello_ai/
 ├── roles.py            # AI 角色配置
 ├── config.py           # 配置管理
 ├── logger.py           # 日志配置
-├── app.py              # Python 示例
-├── Demo.py             # 测试代码
+├── app.py
+├── Demo.py
 ├── logs/
-│   └── app.log         # 日志文件
-├── .env                # API Key（已忽略）
+│   └── app.log
+├── .env
 ├── .gitignore
 ├── README.md
 └── requirements.txt
@@ -180,56 +93,25 @@ hello_ai/
 
 # 🚀 当前功能
 
-✅ 阿里百炼 Qwen 大模型调用
+✅ 阿里百炼 Qwen API
 
 ✅ 多轮上下文聊天
 
 ✅ Streaming 流式输出
 
-✅ 多角色 AI
-
-- Python 老师
-- 数据库专家
-- 软件测试专家
-
 ✅ Prompt Engineering
 
-✅ 模块化项目结构
-
-✅ 配置管理
-
-✅ 异常处理
+✅ 模块化开发
 
 ✅ Logging 日志系统
 
-✅ 面向对象重构（OOP）
+✅ OOP 重构
 
-✅ Type Hint（类型提示）
+✅ Type Hint
 
-✅ Git 版本管理
+✅ Docstring
 
----
-
-# 🛠️ 环境要求
-
-- Python 3.12
-- Conda
-- OpenAI SDK
-- python-dotenv
-
-安装依赖：
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-# ▶️ 运行项目
-
-```bash
-python chatbot.py
-```
+✅ Dataclass
 
 ---
 
@@ -239,28 +121,25 @@ python chatbot.py
 - Git
 - Conda
 - OpenAI SDK
-- 阿里百炼 API
 - Prompt Engineering
-- System Prompt
-- Few-shot Prompt
 - Conversation Memory
 - Streaming API
-- Chunk / Choice / Delta
-- 模块化开发（Module）
-- 配置管理（Config）
-- Separation of Concerns（职责分离）
-- Exception Handling（异常处理）
-- Logging 日志系统
-- Object-Oriented Programming（面向对象）
-- Type Hint（类型提示）
+- Logging
+- Exception Handling
+- Object-Oriented Programming（OOP）
+- Type Hint
+- Docstring
+- Dataclass
+- Immutable Object（不可变对象）
+- Data Class（数据类）
 
 ---
 
 # 🎯 下一步计划
 
-- typing 模块（Any / Optional / Union）
-- Docstring
-- Python 数据类（dataclass）
+- Enum（枚举）
+- Dataclass + Enum 实战
+- 项目最终优化
 - LangChain
 - RAG
 - 向量数据库
@@ -273,16 +152,19 @@ python chatbot.py
 
 本项目按照 **100 天 AI 大模型学习计划** 持续更新，记录从零开始学习 AI 开发的全过程。
 
-目前项目已经完成：
+目前已经完成：
 
-- 多轮 AI 聊天
+- AI 多轮聊天机器人
 - Prompt Engineering
 - Streaming 输出
-- 项目模块化
 - Logging 日志系统
-- 面向对象重构（OOP）
-- Type Hint 类型提示
+- OOP 重构
+- Type Hint
+- Docstring
+- Dataclass
 
-后续将持续完善项目架构，并逐步引入 LangChain、RAG、MCP、AI Agent 等 AI 开发技术。
+下一阶段将进入：
 
-欢迎 Star ⭐、Fork 🍴 或一起交流学习！
+**Enum → LangChain → RAG → MCP → AI Agent**
+
+持续朝 AI 大模型开发工程师方向深入学习。
