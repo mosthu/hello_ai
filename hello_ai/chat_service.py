@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 import os
 from config import BASE_URL, MODEL_NAME, STREAMING
 import logging
+from message import Message
 
 logger = logging.getLogger(__name__)
 
@@ -19,8 +20,16 @@ class ChatService:
             base_url=BASE_URL,
             api_key=os.getenv("DASHSCOPE_API_KEY")
         )
+    def _to_api_message(
+        self,
+        message: Message
+    ) -> dict[str, str]:
+        return {
+            "role": message.role.value,
+            "content": message.content
+        }
     # 调用模型，获取AI回复
-    def chat(self, messages: list[dict[str,str]]) -> object:
+    def chat(self, messages: list[Message]) -> object:
         """
         调用模型，获取AI回复
         Args:
@@ -29,11 +38,16 @@ class ChatService:
             OpenAI 返回的聊天响应对象
         """
         logger.info("开始调用模型")
+        api_messages = [
+            self._to_api_message(message) 
+            for message in messages
+        ]
+        
 
         try:
             response = self.client.chat.completions.create(
                 model=MODEL_NAME,
-                messages=messages,
+                messages=api_messages,
                 stream=STREAMING
             )
 

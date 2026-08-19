@@ -1,6 +1,7 @@
 from roles import ROLES
 from logger import logger
 from chat_service import ChatService
+from message import Message, Role
 
 
 def main()-> None:
@@ -26,13 +27,12 @@ def main()-> None:
 
     system_prompt = role["prompt"]
 
+    messages = []
+    messages.append(
+        Message(role=Role.SYSTEM, content=system_prompt)
+    )
 
-    messages = [
-        {
-            "role": "system",
-            "content": system_prompt
-        }
-    ]
+
 
     # 用户输入问题并获取AI回复
     while True:
@@ -45,10 +45,7 @@ def main()-> None:
 
         # 保存用户信息
         messages.append(
-            {
-                "role": "user",
-                "content": question
-            }
+            Message(role=Role.USER, content=question)
         )
         logger.info(f"收到用户输入，长度：{len(question)}")
        
@@ -64,10 +61,7 @@ def main()-> None:
         
         # 保存 AI回复
         messages.append(
-                {
-                    "role": "assistant",
-                    "content": content
-                }
+            Message(role=Role.ASSISTANT, content=content)
             )
 if __name__ == "__main__":
     main()

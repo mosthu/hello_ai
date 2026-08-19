@@ -1,170 +1,402 @@
-![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Git](https://img.shields.io/badge/Git-Learning-orange)
-![AI](https://img.shields.io/badge/AI-LLM-green)
-![Progress](https://img.shields.io/badge/Day-13%2F100-red)
+# Hello AI：Python + AI 100 天学习记录
 
-# 🤖 Hello AI
+这是一个用 Python 编写的多角色 AI 聊天机器人项目，也是我的 Python 与 AI 应用开发学习记录。
 
-一个记录我 **100 天从软件测试工程师转型 AI 大模型开发工程师** 的学习项目。
+项目会随着每天的学习持续重构：从最初能够调用模型，到逐步引入类型提示、面向对象、日志、数据模型和职责分离，最终形成一个结构清晰、方便扩展的 AI 应用。
 
-本项目持续记录 AI 大模型开发学习过程，包括 Python、Prompt Engineering、LLM API、LangChain、RAG、AI Agent 等内容。
+当前进度：**Day 14 / 100**
 
----
-
-# 🎯 学习目标
-
-100 天掌握 AI 大模型开发核心技能：
-
-- Python 开发
-- Git 版本管理
-- Prompt Engineering
-- OpenAI SDK
-- LLM API 调用
-- LangChain
-- RAG（Retrieval-Augmented Generation）
-- MCP（Model Context Protocol）
-- AI Agent
-- AI 项目部署
-
-最终完成从 **软件测试工程师 → AI 大模型开发工程师** 的职业转型。
+本日主题：**Enum + Message 数据模型 + API 转换 + 职责分离**
 
 ---
 
-# 📈 学习路线
+## 一、项目现在能做什么
 
-- [x] Day 1 环境搭建
-- [x] Day 2 第一个 AI 程序
-- [x] Day 3 多轮聊天机器人
-- [x] Day 4 Prompt Engineering
-- [x] Day 5 Prompt 优化
-- [x] Day 6 项目模块化
-- [x] Day 7 流式输出（Streaming）
-- [x] Day 8 服务层重构 & 异常处理
-- [x] Day 9 Logging 日志系统
-- [x] Day 10 面向对象重构（OOP）
-- [x] Day 11 Type Hint（类型提示）
-- [x] Day 12 Docstring（函数文档）
-- [x] Day 13 Dataclass
-- [ ] Day 14 Enum
+- 选择不同的 AI 身份，例如 Python 老师、数据库专家、软件测试专家
+- 通过 OpenAI 兼容接口调用大语言模型
+- 使用流式输出，实时显示 AI 回复
+- 保存多轮对话上下文
+- 使用 `Message` 对象统一表示聊天消息
+- 使用 `Role` 枚举限制消息角色，减少字符串拼写错误
+- 在内部对象和外部 API 数据格式之间进行转换
+- 使用日志记录程序运行状态和异常信息
 
 ---
 
-# 📅 学习进度
+## 二、Day 14 学习内容
 
-## ✅ Day 13
+### 1. 使用 Enum 表示消息角色
 
-学习 Dataclass：
+以前角色直接写成字符串：
 
-- 学习 `@dataclass`
-- 理解 Dataclass 的设计目的
-- 理解数据类（Data Class）
-- 理解业务类（Service Class）
-- 学习自动生成 `__init__()`
-- 学习自动生成 `__repr__()`
-- 学习自动生成 `__eq__()`
-- 学习 `frozen=True`
-- 理解不可变对象（Immutable Object）
-- 理解数据对象（Message）与业务对象（ChatService）的区别
-- 从 `dict` 思维转向对象（Object）思维
+```python
+{"role": "user", "content": "你好"}
+```
+
+这种写法容易出现拼写错误，例如 `"uesr"`、`"User"` 或其他无效值。
+
+现在使用 `Role` 枚举：
+
+```python
+from enum import Enum
+
+
+class Role(Enum):
+    USER = "user"
+    ASSISTANT = "assistant"
+    SYSTEM = "system"
+```
+
+创建消息时使用：
+
+```python
+Role.USER
+Role.ASSISTANT
+Role.SYSTEM
+```
+
+这样角色的取值范围更加明确，也更容易被 IDE 检查。
+
+### 2. 使用 Dataclass 表示 Message
+
+聊天记录不再使用普通字典，而是使用自己的数据模型：
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Message:
+    role: Role
+    content: str
+```
+
+一条用户消息：
+
+```python
+Message(
+    role=Role.USER,
+    content="你好"
+)
+```
+
+这样，消息必须包含清晰的两个字段：
+
+- `role`：消息角色，类型是 `Role`
+- `content`：消息内容，类型是 `str`
+
+### 3. 为什么使用 `frozen=True`
+
+`Message` 代表已经发生的聊天记录。消息创建以后，不应该被随意修改：
+
+```python
+message = Message(
+    role=Role.USER,
+    content="你好"
+)
+
+# 不允许这样修改
+message.content = "hello"
+```
+
+`frozen=True` 会让修改操作报错，从而保护历史记录的真实性。
+
+它适合用于表示已经发生的事实，例如：
+
+- 聊天消息
+- 日志事件
+- 交易记录
+- 订单快照
+
+### 4. Message 转换为 API dict
+
+程序内部使用自己的对象模型，但 OpenAI 兼容 API 需要字典格式：
+
+```python
+{
+    "role": "user",
+    "content": "你好"
+}
+```
+
+因此在 `ChatService` 中增加转换方法：
+
+```python
+def _to_api_message(
+    self,
+    message: Message
+) -> dict[str, str]:
+    return {
+        "role": message.role.value,
+        "content": message.content
+    }
+```
+
+这里要区分：
+
+```python
+message.role        # Role.USER，Enum 对象
+message.role.value  # "user"，API 需要的字符串
+```
+
+整个转换过程是：
+
+```text
+Message 对象
+    ↓
+message.role.value
+    ↓
+{"role": "user", "content": "你好"}
+    ↓
+OpenAI 兼容 API
+```
+
+这种设计让内部业务模型不直接依赖外部 API 格式。以后如果更换模型供应商，主要修改转换层即可。
+
+### 5. 明确三个模块的职责
+
+#### `message.py`
+
+负责定义公共数据模型：
+
+- `Role` 枚举
+- `Message` dataclass
+
+它只关心：**一条消息是什么样子。**
+
+#### `chat_service.py`
+
+负责 AI 服务相关工作：
+
+- 创建 API 客户端
+- 把 `Message` 转换为 API dict
+- 调用模型
+- 处理流式响应
+- 输出 AI 回复并返回字符串
+
+它只关心：**如何调用模型。**
+
+#### `chatbot.py`
+
+负责整个聊天流程：
+
+- 展示界面
+- 让用户选择 AI 身份
+- 接收用户输入
+- 维护 `messages` 历史列表
+- 创建 `Message` 对象
+- 组织 `ChatService` 的调用
+
+它只关心：**聊天流程如何运行。**
 
 ---
 
-# 📁 项目结构
+## 三、当前项目结构
 
 ```text
 hello_ai/
 │
-├── chatbot.py          # 主程序（UI层）
-├── chat_service.py     # AI 服务层（OOP）
-├── roles.py            # AI 角色配置
-├── config.py           # 配置管理
+├── chatbot.py          # 程序入口，组织聊天流程
+├── chat_service.py     # 模型调用、流式输出、API 数据转换
+├── message.py          # Role 枚举和 Message 数据模型
+├── roles.py            # AI 角色配置和系统提示词
 ├── logger.py           # 日志配置
-├── app.py
-├── Demo.py
-├── logs/
-│   └── app.log
-├── .env
-├── .gitignore
-├── README.md
-└── requirements.txt
+├── config.py           # 模型、接口地址等配置
+├── .env                # API 密钥，不提交到 Git
+├── .gitignore          # Git 忽略规则
+└── README.md           # 项目说明和学习记录
+```
+
+模块关系：
+
+```text
+                         message.py
+                      Role + Message
+                       /             \
+                      /               \
+                     ↓                 ↓
+              chatbot.py        chat_service.py
+               聊天流程          模型调用与转换
+                     \               /
+                      \             /
+                       ↓           ↓
+                    OpenAI 兼容 API
 ```
 
 ---
 
-# 🚀 当前功能
+## 四、多轮聊天的数据流
 
-✅ 阿里百炼 Qwen API
+`messages` 是程序自己维护的聊天历史。模型并不会自动读取 Python 中的列表，每次调用 `chat()` 时，程序都要把完整上下文重新发送给模型。
 
-✅ 多轮上下文聊天
+```text
+程序启动
+    ↓
+创建 Message(Role.SYSTEM, system_prompt)
+    ↓
+用户输入 question
+    ↓
+创建 Message(Role.USER, question)
+    ↓
+append 到 messages
+    ↓
+chat(messages)
+    ↓
+ChatService 将 Message 转成 API dict
+    ↓
+调用模型并获取 response
+    ↓
+print_stream(response)
+    ↓
+得到 AI 回复字符串 content
+    ↓
+创建 Message(Role.ASSISTANT, content)
+    ↓
+append 到 messages
+```
 
-✅ Streaming 流式输出
+关键顺序：
 
-✅ Prompt Engineering
+```python
+messages.append(
+    Message(
+        role=Role.USER,
+        content=question
+    )
+)
 
-✅ 模块化开发
+response = chat_service.chat(messages)
+content = chat_service.print_stream(response)
 
-✅ Logging 日志系统
+messages.append(
+    Message(
+        role=Role.ASSISTANT,
+        content=content
+    )
+)
+```
 
-✅ OOP 重构
-
-✅ Type Hint
-
-✅ Docstring
-
-✅ Dataclass
-
----
-
-# 📚 已学习知识
-
-- Python 基础
-- Git
-- Conda
-- OpenAI SDK
-- Prompt Engineering
-- Conversation Memory
-- Streaming API
-- Logging
-- Exception Handling
-- Object-Oriented Programming（OOP）
-- Type Hint
-- Docstring
-- Dataclass
-- Immutable Object（不可变对象）
-- Data Class（数据类）
-
----
-
-# 🎯 下一步计划
-
-- Enum（枚举）
-- Dataclass + Enum 实战
-- 项目最终优化
-- LangChain
-- RAG
-- 向量数据库
-- MCP
-- AI Agent
+`USER` 必须在调用 `chat()` 之前保存，因为它是本次回答的输入；`ASSISTANT` 必须在模型生成回答之后保存，因为在此之前回复内容还不存在。
 
 ---
 
-# ⭐ 项目说明
+## 五、`chat()` 和 `print_stream()` 的职责
 
-本项目按照 **100 天 AI 大模型学习计划** 持续更新，记录从零开始学习 AI 开发的全过程。
+```text
+chat()
+    输入：list[Message]
+    工作：转换数据并调用模型
+    返回：response
 
-目前已经完成：
+print_stream()
+    输入：response
+    工作：读取流式内容、打印内容、拼接文本
+    返回：str
 
-- AI 多轮聊天机器人
-- Prompt Engineering
-- Streaming 输出
-- Logging 日志系统
-- OOP 重构
-- Type Hint
-- Docstring
-- Dataclass
+chatbot.py
+    工作：把 str 包装成 Message，并保存到历史列表
+```
 
-下一阶段将进入：
+`print_stream()` 不需要接收 `Message`，因为它处理的是模型刚刚返回的 `response`；只有在它返回完整字符串之后，`chatbot.py` 才能创建新的 `Message`。
 
-**Enum → LangChain → RAG → MCP → AI Agent**
+---
 
-持续朝 AI 大模型开发工程师方向深入学习。
+## 六、配置与运行
+
+### 1. 准备环境变量
+
+在项目根目录创建 `.env`：
+
+```env
+DASHSCOPE_API_KEY=你的_API_Key
+```
+
+不要把真实 API Key 写入代码，也不要提交到 Git。
+
+### 2. 安装依赖
+
+```bash
+pip install openai python-dotenv
+```
+
+### 3. 启动程序
+
+```bash
+python chatbot.py
+```
+
+输入 `exit` 可以退出聊天。
+
+---
+
+## 七、100 天学习路线
+
+当前完成：**14 / 100 天**
+
+```text
+基础语法与 Python 编程基础       Day 1 - Day 7
+函数、模块、异常与配置            Day 8 - Day 10
+面向对象、类型提示与日志          Day 11 - Day 12
+Dataclass、Enum 与项目重构        Day 13 - Day 14  ← 当前
+测试、持久化与工程化              Day 15 - Day 30
+Web API 与数据库                  Day 31 - Day 45
+RAG、向量数据库与知识库           Day 46 - Day 60
+Agent、工具调用与工作流           Day 61 - Day 75
+部署、监控与性能优化              Day 76 - Day 90
+综合项目与作品集                  Day 91 - Day 100
+```
+
+### Day 14 之后的学习方向
+
+- 为 `Message` 和 `ChatService` 编写单元测试
+- 抽离 API 客户端接口，方便替换模型供应商
+- 增加配置校验和更完善的异常类型
+- 将聊天记录保存到文件或数据库
+- 增加命令行参数和更友好的交互界面
+- 将聊天机器人改造成 Web API
+- 学习 RAG、向量数据库和 Agent 工具调用
+
+---
+
+## 八、Day 14 总结
+
+今天表面上学习的是 `Enum`，实际上完成了一次小型架构重构：
+
+```text
+字符串角色
+    ↓
+Role Enum
+
+dict 消息
+    ↓
+Message dataclass
+
+可随意修改的记录
+    ↓
+frozen=True 的不可变消息
+
+内部对象直接传 API
+    ↓
+ChatService 转换层
+
+所有代码混在一起
+    ↓
+chatbot.py / chat_service.py / message.py 职责分离
+```
+
+今天最重要的设计原则：
+
+> 一个方法只负责它应该负责的事情；内部模型和外部接口之间，通过明确的转换层连接。
+
+---
+
+## 学习状态
+
+- [x] 完成 Day 14
+- [x] 理解 `Enum` 和 `Role`
+- [x] 创建 `Message` dataclass
+- [x] 理解 `frozen=True`
+- [x] 完成 `Message → API dict` 转换
+- [x] 完成 `chatbot.py` / `chat_service.py` / `message.py` 职责分离
+- [ ] 提交 Day 14 的 Git 版本
+
